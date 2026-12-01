@@ -7,12 +7,13 @@ import re
 
 from flask import Flask, render_template_string, request
 
-APP_VERSION = "v1.0"
+APP_VERSION = "v2.0"
 
 # Reglas activas en esta versión: (descripción, función de validación)
 RULES = [
     ("Al menos 8 caracteres", lambda p: len(p) >= 8),
     ("Al menos 1 número", lambda p: re.search(r"\d", p) is not None),
+    ("Al menos 1 carácter especial (!@#$%)", lambda p: re.search(r"[!@#$%]", p) is not None),
 ]
 
 MAX_LEN = 128  # evita entradas enormes
