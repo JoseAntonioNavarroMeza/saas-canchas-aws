@@ -32,6 +32,11 @@ def test_valida_segun_version():
     assert "Contraseña válida".encode() in body
 
 
+def test_v2_exige_especial():
+    if APP_VERSION == "v2.0":
+        assert "no válida".encode() in post("abcdefg1").data
+
+
 def test_health_sin_config():
     r = c.get("/health")
     assert r.status_code == 200 and r.get_json() == {"status": "ok"}
