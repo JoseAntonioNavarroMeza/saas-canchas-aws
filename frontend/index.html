@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Reserva de Canchas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>⚽ Reserva de Canchas</h1>
+    <div id="perfil" hidden>
+      <span id="org-nombre"></span> · <span id="usuario-nombre"></span> <span id="rol" class="badge"></span>
+      <button id="btn-logout" class="secundario">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="vista-login" class="card">
+      <h2>Iniciar sesión</h2>
+      <form id="form-login">
+        <label>Email <input type="email" name="email" required autocomplete="username"></label>
+        <label>Contraseña <input type="password" name="password" required autocomplete="current-password"></label>
+        <button type="submit">Entrar</button>
+        <p class="error" id="login-error"></p>
+      </form>
+    </section>
+
+    <section id="vista-app" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2>Canchas</h2>
+          <ul id="lista-espacios"></ul>
+        </div>
+
+        <div class="card" id="card-nueva" hidden>
+          <h2 id="titulo-form">Nueva reserva</h2>
+          <form id="form-reserva">
+            <input type="hidden" name="id">
+            <label>Cancha <select name="espacio_id" required></select></label>
+            <label>Cliente / equipo <input name="cliente" required maxlength="100"></label>
+            <label>Inicio <input type="datetime-local" name="fecha_hora" required></label>
+            <label>Fin <input type="datetime-local" name="fecha_hora_fin" required></label>
+            <div class="acciones">
+              <button type="submit">Guardar</button>
+              <button type="button" id="btn-cancelar-edicion" class="secundario" hidden>Cancelar edición</button>
+            </div>
+            <p class="error" id="reserva-error"></p>
+            <p class="ok" id="reserva-ok"></p>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Reservas</h2>
+        <label class="inline"><input type="checkbox" id="ver-canceladas"> Ver canceladas</label>
+        <table>
+          <thead><tr><th>#</th><th>Cancha</th><th>Cliente</th><th>Inicio</th><th>Fin</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tabla-reservas"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="card-historial" hidden>
+        <h2>Historial (DynamoDB) — <span id="historial-espacio"></span></h2>
+        <table>
+          <thead><tr><th>Fecha evento</th><th>Acción</th><th>Reserva</th><th>Cliente</th><th>Usuario</th></tr></thead>
+          <tbody id="tabla-historial"></tbody>
+        </table>
+      </div>
+
+      <div class="card" id="card-miembros" hidden>
+        <h2>Miembros de la organización</h2>
+        <table>
+          <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Activo</th><th></th></tr></thead>
+          <tbody id="tabla-miembros"></tbody>
+        </table>
+        <h3>Agregar miembro</h3>
+        <form id="form-miembro" class="fila">
+          <input name="nombre" placeholder="Nombre" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" placeholder="Contraseña (≥10, letras y números)" required>
+          <select name="rol"><option>lector</option><option>capturista</option><option>administrador</option></select>
+          <button type="submit">Agregar</button>
+        </form>
+        <p class="error" id="miembro-error"></p>
+      </div>
+    </section>
+  </main>
+  <footer>Práctica SaaS seguro en AWS · La Recaida · La Chuteria</footer>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
