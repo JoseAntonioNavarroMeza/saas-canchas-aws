@@ -1,0 +1,21 @@
+# /etc/systemd/system/saas-canchas.service
+[Unit]
+Description=SaaS Reserva de Canchas (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=saasapp
+Group=saasapp
+WorkingDirectory=/opt/saas-canchas/backend
+EnvironmentFile=/etc/saas-canchas/app.env
+ExecStart=/opt/saas-canchas/venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 --access-logfile - --error-logfile - wsgi:app
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/saas-canchas/backend
+
+[Install]
+WantedBy=multi-user.target

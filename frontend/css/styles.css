@@ -1,0 +1,30 @@
+:root{--bg:#f4f6f3;--card:#fff;--txt:#1d2a1f;--muted:#5d6b60;--pri:#1f7a3a;--pri2:#16602d;--err:#b3261e;--ok:#1f7a3a;--line:#dfe5df}
+@media (prefers-color-scheme:dark){:root{--bg:#121613;--card:#1b211c;--txt:#e6ece7;--muted:#9aa89d;--pri:#3fae62;--pri2:#2f8f4f;--err:#ff8a80;--ok:#7bd99a;--line:#2c352e}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--pri);color:#fff}
+header h1{font-size:1.25rem;margin:0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+h2{margin-top:0;font-size:1.1rem}
+label{display:block;margin:8px 0;font-size:.9rem;color:var(--muted)}
+label.inline{display:inline-flex;gap:6px;align-items:center}
+input,select{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--txt);font:inherit}
+.fila{display:flex;flex-wrap:wrap;gap:8px}.fila input,.fila select{flex:1 1 160px;margin:0}
+button{background:var(--pri);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
+button:hover{background:var(--pri2)}
+button.secundario{background:transparent;color:inherit;border:1px solid currentColor}
+button.peligro{background:var(--err)}
+button.mini{padding:4px 8px;font-size:.8rem;margin-right:4px}
+.acciones{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.badge{background:#fff3;padding:2px 8px;border-radius:99px;font-size:.8rem}
+.error{color:var(--err);min-height:1em}.ok{color:var(--ok)}
+.cancelada{opacity:.55;text-decoration:line-through}
+ul{padding-left:18px}li{margin:4px 0}
+a{color:var(--pri);cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+input[type=checkbox]{display:inline;width:auto;margin:0}

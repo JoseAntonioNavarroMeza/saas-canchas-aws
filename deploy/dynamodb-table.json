@@ -1,0 +1,13 @@
+{
+  "TableName": "BitacoraReservas",
+  "AttributeDefinitions": [
+    { "AttributeName": "org_id", "AttributeType": "S" },
+    { "AttributeName": "sk", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "org_id", "KeyType": "HASH" },
+    { "AttributeName": "sk", "KeyType": "RANGE" }
+  ],
+  "BillingMode": "PAY_PER_REQUEST",
+  "SSESpecification": { "Enabled": true }
+}
