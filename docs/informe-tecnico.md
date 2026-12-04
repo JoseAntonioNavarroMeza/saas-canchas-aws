@@ -7,7 +7,7 @@ Práctica integradora "Implementación de un SaaS seguro y una aplicación PaaS 
 | Aplicación A (SaaS) | Reserva de canchas multi-tenant, Flask + PostgreSQL (RDS) + DynamoDB |
 | Organizaciones | **La Recaida** (Cancha 1 y Cancha 2, Fut 7) · **La Chuteria** (Cancha Única, Fut 5) |
 | Aplicación B (PaaS) | Validador de contraseñas en AWS Elastic Beanstalk (v1.0 → v2.0 → v1.0) |
-| Región | `us-east-1` |
+| Región | `us-east-2` |
 | Plan | AWS Free Plan — anotar créditos disponibles antes de aprovisionar: `____` |
 | Repositorio | https://github.com/JoseAntonioNavarroMeza/saas-canchas-aws |
 
@@ -22,7 +22,7 @@ flowchart LR
     U[Usuario<br/>navegador] -->|HTTPS| DNS[DNS<br/>dxxxx.cloudfront.net<br/>o CNAME/ALIAS Route 53]
     DNS --> CF[Amazon CloudFront<br/>Redirect HTTP→HTTPS]
 
-    subgraph AWS["AWS · us-east-1"]
+    subgraph AWS["AWS · us-east-2"]
         CF -->|"/*  · firma SigV4 (OAC)"| S3[(S3 privado<br/>saas-canchas-frontend<br/>Block Public Access · SSE-S3)]
         CF -->|"/api/*  · HTTPS, sin caché"| EIP[Elastic IP<br/>api.dominio]
 
@@ -32,7 +32,7 @@ flowchart LR
                 NGX -->|127.0.0.1:8000| GU[gunicorn + Flask<br/>usuario saasapp]
             end
             subgraph SGRDS["sg-rds: 5432 solo desde sg-ec2-app"]
-                RDS[(RDS PostgreSQL 16<br/>privado · cifrado KMS<br/>rds.force_ssl=1)]
+                RDS[(RDS PostgreSQL 18.3<br/>privado · cifrado KMS<br/>rds.force_ssl=1)]
             end
             GU -->|"TLS verify-full<br/>cuenta app_runtime"| RDS
         end
@@ -74,7 +74,7 @@ Llenar la columna "Identificador real" al aprovisionar. Todos los recursos lleva
 | 4 | EC2 | Instancia backend | `saas-canchas-api` (t3.micro, AL2023) | | Rol `saas-canchas-ec2-role`, IMDSv2, volumen EBS cifrado |
 | 5 | EC2 | Elastic IP | `eip-saas-canchas` | | Asociada a la instancia; destino del registro `api` |
 | 6 | IAM | Rol de instancia | `saas-canchas-ec2-role` | | Política en línea `deploy/iam/ec2-app-role-dynamodb.json` (+ `AmazonSSMManagedInstanceCore` opcional) |
-| 7 | RDS | Instancia PostgreSQL 16 | `saas-canchas-db` (db.t4g.micro) | | Public access **No**, cifrado KMS, BD `canchas`, respaldos automáticos 1–7 días |
+| 7 | RDS | Instancia PostgreSQL 18.3 | `saas-canchas-db` (db.t4g.micro) | | Public access **No**, cifrado KMS, BD `canchas`, respaldos automáticos 1–7 días |
 | 8 | RDS | Parameter group | `saas-canchas-pg16` | | `rds.force_ssl = 1` |
 | 9 | RDS | Snapshot manual | `saas-canchas-snap-p11` | | Privado (no compartido) |
 | 10 | DynamoDB | Tabla | `BitacoraReservas` | | PK `org_id` (S), SK `sk` (S), on-demand, SSE, PITR activado |
@@ -83,10 +83,10 @@ Llenar la columna "Identificador real" al aprovisionar. Todos los recursos lleva
 | 13 | CloudFront | Distribución | `dxxxxxxxx.cloudfront.net` | | OAC hacia S3; `/api/*` → origen EC2 HTTPS, CachingDisabled; Redirect HTTP→HTTPS |
 | 14 | CloudFront | Origin Access Control | `oac-saas-canchas` | | Firma SigV4 "Always" |
 | 15 | DNS | Registros | `app.dominio` (CNAME/ALIAS → CloudFront), `api.dominio` (A → Elastic IP) | | Sin dominio: se usan los nombres de AWS y se documenta el registro |
-| 16 | ACM / Let's Encrypt | Certificados | CloudFront: certificado por defecto o ACM `us-east-1`; EC2: Let's Encrypt | | TLS 1.2+ |
+| 16 | ACM / Let's Encrypt | Certificados | CloudFront: certificado por defecto o ACM `us-east-2`; EC2: Let's Encrypt | | TLS 1.2+ |
 | 17 | CloudTrail | Event history | (activo por defecto, 90 días) | | Evidencia P10 |
 | 18 | Elastic Beanstalk | Aplicación + entorno | `validador-pwd` / `validador-pwd-env` | | Instancia única, Python 3 AL2023, health check `/health` |
-| 19 | Elastic Beanstalk (auto) | EC2, SG, Elastic IP, bucket `elasticbeanstalk-us-east-1-ACCOUNT_ID`, CloudWatch alarms, stack CloudFormation | creados por EB | | Se eliminan al terminar el entorno (el bucket se borra a mano) |
+| 19 | Elastic Beanstalk (auto) | EC2, SG, Elastic IP, bucket `elasticbeanstalk-us-east-2-ACCOUNT_ID`, CloudWatch alarms, stack CloudFormation | creados por EB | | Se eliminan al terminar el entorno (el bucket se borra a mano) |
 
 ---
 
@@ -226,7 +226,7 @@ Los permisos se aplican en tres capas independientes (ver ficha C4 en [fichas-in
 Comando para medirlo desde la terminal mientras se hace el *Deploy* de v1.0:
 
 ```bash
-URL=http://validador-pwd-env.eba-xxxx.us-east-1.elasticbeanstalk.com
+URL=http://validador-pwd-env.eba-xxxx.us-east-2.elasticbeanstalk.com
 t0=$(date +%s); until curl -s $URL/ | grep -q 'v1.0'; do sleep 2; done; echo "recuperación: $(( $(date +%s) - t0 )) s"
 ```
 
@@ -255,7 +255,7 @@ done; echo "disponibilidad: $((ok*100/60))%"
 
 Al terminar la revisión eliminar, en este orden, y capturar evidencia:
 
-1. Entorno Elastic Beanstalk (*Terminate*) y bucket `elasticbeanstalk-us-east-1-ACCOUNT_ID`.
+1. Entorno Elastic Beanstalk (*Terminate*) y bucket `elasticbeanstalk-us-east-2-ACCOUNT_ID`.
 2. Distribución CloudFront (deshabilitar → eliminar) y OAC.
 3. Buckets S3 (vaciar → eliminar).
 4. EC2 y **liberar** la Elastic IP.

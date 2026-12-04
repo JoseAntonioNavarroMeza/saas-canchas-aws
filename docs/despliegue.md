@@ -1,6 +1,6 @@
 # Despliegue en AWS (paso a paso)
 
-Región sugerida: `us-east-1`. Sustituye `ACCOUNT_ID`, dominios e IDs. **No subas secretos al repo.**
+Región sugerida: `us-east-2`. Sustituye `ACCOUNT_ID`, dominios e IDs. **No subas secretos al repo.**
 
 ## 0. Antes de aprovisionar
 Anota plan (Free Plan), región, créditos disponibles y recursos que vas a crear (lo pide la práctica).
@@ -12,7 +12,7 @@ Anota plan (Free Plan), región, créditos disponibles y recursos que vas a crea
   - Salida por defecto.
 
 ## 2. RDS PostgreSQL
-1. Crear base de datos → PostgreSQL 16, plantilla *Free tier*, `db.t4g.micro`.
+1. Crear base de datos → PostgreSQL 18.3, plantilla *Free tier*, `db.t4g.micro`.
 2. Identificador `saas-canchas-db`, usuario maestro `postgres`, contraseña fuerte (guárdala fuera del repo).
 3. **Public access: No**. Security group `sg-rds`. **Encryption at rest: habilitado** (KMS por defecto).
 4. Nombre de BD inicial: `canchas`.
@@ -20,7 +20,7 @@ Anota plan (Free Plan), región, créditos disponibles y recursos que vas a crea
 6. Desde la EC2 (ya con `postgresql16`):
    ```bash
    PGSSLMODE=verify-full PGSSLROOTCERT=/opt/saas-canchas/certs/global-bundle.pem \
-     psql -h saas-canchas-db.xxxx.us-east-1.rds.amazonaws.com -U postgres -d canchas -f backend/sql/00_roles.sql
+     psql -h saas-canchas-db.xxxx.us-east-2.rds.amazonaws.com -U postgres -d canchas -f backend/sql/00_roles.sql
    ```
    (edita las contraseñas dentro del archivo antes, o ejecútalo línea por línea con `\password`).
 
@@ -65,7 +65,7 @@ Cifrado en reposo con clave administrada por AWS (por defecto). Activa *Point-in
 5. P05: `curl -I https://dxxxx.cloudfront.net/index.html` → 200; `curl -I https://saas-canchas-frontend-ACCOUNT_ID.s3.amazonaws.com/index.html` → 403.
 
 ## 7. DNS
-Sin dominio propio: usa `dxxxx.cloudfront.net` y documenta cómo sería el registro (CNAME/ALIAS en Route 53 hacia la distribución, y `A` hacia la Elastic IP para `api`). Con dominio: crea los registros y un certificado ACM en `us-east-1` para CloudFront.
+Sin dominio propio: usa `dxxxx.cloudfront.net` y documenta cómo sería el registro (CNAME/ALIAS en Route 53 hacia la distribución, y `A` hacia la Elastic IP para `api`). Con dominio: crea los registros y un certificado ACM en `us-east-2` para CloudFront.
 
 ## 8. Auditoría
 - CloudTrail → *Event history*: muestra cambios de configuración (p. ej. `AuthorizeSecurityGroupIngress`, `ModifyDBInstance`). Úsalo para P10.

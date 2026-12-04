@@ -11,7 +11,7 @@ class Config:
     MIGRATION_DATABASE_URL = os.environ.get("MIGRATION_DATABASE_URL")
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
-    AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
+    AWS_REGION = os.environ.get("AWS_REGION", "us-east-2")
     DYNAMODB_TABLE = os.environ.get("DYNAMODB_TABLE", "BitacoraReservas")
     BITACORA_BACKEND = os.environ.get("BITACORA_BACKEND", "memory")
 

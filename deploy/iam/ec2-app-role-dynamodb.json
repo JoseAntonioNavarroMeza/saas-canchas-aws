@@ -5,7 +5,7 @@
       "Sid": "BitacoraMinimoPrivilegio",
       "Effect": "Allow",
       "Action": ["dynamodb:PutItem", "dynamodb:Query"],
-      "Resource": "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/BitacoraReservas"
+      "Resource": "arn:aws:dynamodb:us-east-2:ACCOUNT_ID:table/BitacoraReservas"
     }
   ]
 }
